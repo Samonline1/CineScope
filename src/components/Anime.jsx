@@ -1,11 +1,20 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useAnimeCharactersQuery, useAnimeQuery } from "../features/anime/queries";
 
 const Anime = () => {
     const { id, username } = useParams();
-    const [details, setDetails] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [Cast, setCast] = useState([]);
+    const { data, isLoading: loading } = useAnimeQuery(id);
+    const { data: castData = [] } = useAnimeCharactersQuery(id);
+    const details = data?.data || null;
+    const Cast = castData?.data
+      ? castData.data.map((item) => ({
+          character: item.character,
+          actor:
+            item.voice_actors?.find((va) => va.language === "Japanese") ||
+            item.voice_actors?.[0],
+        }))
+      : [];
     const [hoveredIndex, setHoveredIndex] = useState(null); // ✅ fixed hover state
 
     const navigate = useNavigate();
@@ -21,38 +30,6 @@ const Anime = () => {
     ];
 
     const checkVid = Videos.find((vid) => vid.id === id);
-
-    useEffect(() => {
-        async function showDetails() {
-            try {
-                // Anime Details
-                const res = await fetch(`https://api.jikan.moe/v4/anime/${id}`);
-                const data = await res.json();
-                setDetails(data.data || null);
-
-                // Cast Info
-                const castRes = await fetch(
-                    `https://api.jikan.moe/v4/anime/${id}/characters`
-                );
-                const castData = await castRes.json();
-
-                const parsedCast = castData.data.map((item) => ({
-                    character: item.character,
-                    actor:
-                        item.voice_actors?.find((va) => va.language === "Japanese") ||
-                        item.voice_actors[0],
-                }));
-
-                setCast(parsedCast);
-            } catch (error) {
-                console.error("Error loading anime:", error);
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        showDetails();
-    }, [id]);
 
     if (loading) {
         return (

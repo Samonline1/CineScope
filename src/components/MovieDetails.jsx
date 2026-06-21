@@ -1,13 +1,13 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Footer from "./footer";
+import { useShowCastQuery, useShowQuery } from "../features/movies/queries";
 
 const MovieDetails = () => {
     const { id } = useParams();
-    const [details, setDetails] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [Cast, setCast] = useState();
     const [hover, setHover] = useState();
+    const { data: details, isLoading: loading } = useShowQuery(id);
+    const { data: Cast = [] } = useShowCastQuery(id);
 
     const { username } = useParams();
     const navigate = useNavigate();
@@ -44,29 +44,6 @@ const MovieDetails = () => {
     ];
 
     const checkVid = Videos.find((vid) => vid.id === id);
-
-    useEffect(() => {
-        async function showDetails() {
-            try {
-                const URL2 = await fetch(`https://api.tvmaze.com/shows/${id}`);
-                // https://api.tvmaze.com/shows/1/images for banner and all images
-                const URLdata2 = await URL2.json();
-
-                const Cast = await fetch(`https://api.tvmaze.com/shows/${id}/cast`);
-                const CastInfo = await Cast.json();
-                setCast(CastInfo || []);
-
-                console.log(URLdata2);
-
-                setDetails(URLdata2 || []);
-            } catch (error) {
-                console.log("phat gya");
-            } finally {
-                setLoading(false);
-            }
-        }
-        showDetails();
-    }, [id]);
 
     if (loading)
         return (

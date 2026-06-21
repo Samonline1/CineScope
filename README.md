@@ -1,66 +1,116 @@
 # CineScope
 
 ## 1. Title
-CineScope is a movie discovery app that lets users search movies, actors, and anime in one place, then save favorites and open detailed pages after signing in.
+CineScope is a movie discovery app where I combined movies, actors, and anime into one searchable experience with favorites, detail pages, and protected routes.
 
-<!-- ## 2. Screenshot / GIF
-Not available. -->
-
-## 3. Live Demo
+## 2. Live Demo
 - https://cine-scoope.netlify.app/
 
-## 4. Problem Statement
-Finding entertainment options across different platforms can be fragmented and slow. CineScope brings movie, actor, and anime discovery into a single interface with user accounts and favorites.
+## 3. What I Built
+I built CineScope as a frontend-heavy demo that focuses on the parts that matter most in a modern React app:
+- React Query for server-state management
+- Caching to reduce repeat requests
+- Loading states for smoother UX
+- Error handling for failed API calls
+- Cleaner architecture with routes, pages, features, APIs, and shared components split apart
 
-## 5. Features
+## 4. Authentication Note
+Authentication is implemented on the client side using `localStorage` for demo purposes.
+
+No real backend authentication is used.
+
+I want to be clear about that because this project is meant to show frontend architecture and UX handling, not pretend to be a secure production auth system.
+
+If someone inspects the code, they should immediately recognize:
+
+- "Frontend-only demo auth."
+
+That is not a bad thing for this project.
+
+What would be bad is pretending it is secure.
+
+## 5. Why I Chose This Approach
+Instead of spending time building a weak backend, I focused on the frontend decisions that are easier to evaluate in an interview or code review:
+- how data is fetched
+- how data is cached
+- how loading and error states are handled
+- how routes and pages are separated
+- how reusable UI stays isolated from page-level logic
+
+That makes the project easier to maintain and gives recruiters a clearer signal about my React skills.
+
+## 6. Features
 - Search across movies, actors, and anime
 - Filter search by `All`, `Content`, `Actors`, or `Anime`
 - Protected pages for profile, favorites, and detail views
-- User registration and login with local persistence
+- Client-side sign in and sign up using persisted local state
 - Add and remove favorites
-- Smooth section navigation and loading states
+- Loading states and empty-result states
 - Toast notifications for search and favorite actions
 - Responsive UI
 
-## 6. Tech Stack
+## 7. Tech Stack
 - React
 - Vite
 - React Router
+- React Query
 - Redux Toolkit
 - Tailwind CSS
 - React Toastify
 - react-icons
 
-## 7. Architecture
-- `App.jsx` defines the router and protected routes
-- `AppLayout.jsx` provides the shared navigation shell
-- `CineScopeSearch.jsx` handles search, result rendering, and favorites
-- `featureSlice.js` manages users, session state, notes, and favorites in Redux + localStorage
-- API data is fetched from external public endpoints for TV and anime content
+## 8. Architecture
+I reorganized the app to keep concerns separated:
+- `src/routes/` holds the router setup and protected route logic
+- `src/pages/` holds route-level screens
+- `src/components/` holds shared UI pieces
+- `src/api/` holds API client helpers
+- `src/features/` holds feature-specific query hooks and logic
+- `src/providers/` holds the React Query provider
+- `src/redux/` holds client-side auth and favorites state
 
-## 8. Folder Structure
+This structure keeps page logic from getting mixed into presentational components.
+
+## 9. Folder Structure
 ```txt
 src/
-├─ assets/
+├─ api/
+│  ├─ client.js
+│  ├─ movieApi.js
+│  └─ animeApi.js
 ├─ components/
+│  ├─ Actor.jsx
+│  ├─ Anime.jsx
 │  ├─ AppLayout.jsx
 │  ├─ AuthPopup.jsx
 │  ├─ CineScopeSearch.jsx
+│  ├─ DefaultHome.jsx
+│  ├─ Favorite.jsx
 │  ├─ MovieDetails.jsx
+│  ├─ NotFound.jsx
 │  ├─ Profile.jsx
 │  └─ ...
+├─ features/
+│  ├─ movies/
+│  │  └─ queries.js
+│  └─ anime/
+│     └─ queries.js
+├─ pages/
+│  ├─ Home.jsx
+│  ├─ Search.jsx
+│  └─ Details.jsx
+├─ providers/
+│  └─ QueryProvider.jsx
 ├─ redux/
 │  ├─ featureSlice.js
 │  └─ store.js
+├─ routes/
+│  └─ AppRoutes.jsx
 ├─ App.jsx
-├─ App.css
-├─ index.css
 └─ main.jsx
-public/
-dist/
 ```
 
-## 9. Setup Instructions
+## 10. Setup Instructions
 1. Clone the repository.
 2. Install dependencies:
    ```bash
@@ -79,25 +129,24 @@ dist/
    npm run preview
    ```
 
-## 10. Environment Variables
-No environment variables are required at the moment.
-
 ## 11. API Routes
-The app uses public APIs directly in the client:
+The app uses public APIs directly from the client:
 - `https://api.tvmaze.com/search/shows?q={query}`
 - `https://api.tvmaze.com/search/people?q={query}`
 - `https://api.tvmaze.com/shows/{id}`
 - `https://api.jikan.moe/v4/anime?q={query}`
+- `https://api.jikan.moe/v4/anime/{id}`
 
-## 12. Challenges Faced
-- Keeping search results, protected routes, and user session state aligned
-- Supporting multiple content types in one search experience
-- Persisting favorites and users cleanly in localStorage
-- Handling empty results and auth prompts without breaking the flow
+## 12. What I Learned
+- Frontend architecture matters as much as UI polish
+- React Query makes async state much easier to manage
+- Good loading and error states make the app feel more finished
+- Separating routes, pages, components, and APIs makes the code easier to scale
+- Clear honesty about demo auth is better than pretending a client-only setup is secure
 
 ## 13. Future Improvements
-- Add backend authentication instead of localStorage-based auth
+- Add a real backend auth system if production security is needed
 - Add pagination or infinite scroll for larger result sets
-- Improve error handling and API fallback states
-- Add dedicated loading skeletons for every detail page
+- Add stronger error fallbacks and retry UI
 - Expand favorites with sorting and categories
+- Improve accessibility and keyboard navigation

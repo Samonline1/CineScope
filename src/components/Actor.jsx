@@ -1,73 +1,24 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom';
 import Footer from './footer';
 import { toast, ToastContainer } from 'react-toastify';
+import { usePersonCreditsQuery } from '../features/movies/queries';
 
 
 
 const Actor = () => {
 
-  const [actor, setActor] = useState();
-
   const { id, username } = useParams();
-  console.log(id);
-  
   const navigate = useNavigate();
-
-  useEffect(() => {
-    async function showActor() {
-
-      try {
-        
-        const res = await fetch(`https://api.tvmaze.com/people/${id}`)
-        const data = await res.json()
-        // console.log(data.image.medium)
-        console.log(data)
-
-        // const name = data.name.charAt(0);
-        const name = data.name?.split(" ")[0] ;
-
-        const URL = await fetch(
-          `https://api.tvmaze.com/search/people?q=${name}`
-        );
-        const SimilarActors = await URL.json();
-        console.log(SimilarActors);
-
-
-        const casto = await fetch(`https://api.tvmaze.com/people/${id}/castcredits?embed=show`)
-        const castores = await casto.json()
-        // console.log(castores[0]._links.show || "hgh")
-        // console.log(castores[0]._embedded.show)
-
-        const crew = await fetch(`https://api.tvmaze.com/people/${id}/crewcredits?embed=show`)
-        const crewData = await crew.json()
-        console.log(crewData || "hhthtfh");
-
-
-        //  const guestCredits = await fetch(`https://api.tvmaze.com/people/${id}/guestcastcredits?embed=show`)
-        //  const guestData = await guestCredits.json()
-
-
-        setActor({
-          data: data || null,
-          similiar: SimilarActors || null,
-          cast: castores.length > 0 ? castores[0]._embedded.show : null,
-          crew: crewData || null,
-          //  guest: guestData || null,
-
-        })
-
-      } catch (error) {
-        console.log("Error fetching details...")
-        setActor("kodjiedj")
+  const { data: actorData } = usePersonCreditsQuery(id);
+  const actor = actorData
+    ? {
+        data: actorData.person,
+        similiar: actorData.search,
+        cast: actorData.cast?.length > 0 ? actorData.cast[0]._embedded.show : null,
+        crew: actorData.crew,
       }
-    }
-
-    showActor()
-
-
-
-  }, [id])
+    : undefined;
 
   if (!actor) return (
     <div className="relative min-h-screen w-full overflow-hidden bg-black text-white">

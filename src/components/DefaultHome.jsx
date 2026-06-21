@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useTopAnimeQuery } from "../features/anime/queries";
 
 const movies = [
   {
@@ -107,21 +108,8 @@ const SectionHeader = ({ eyebrow, title, copy }) => (
 const DefaultHome = () => {
   const navigate = useNavigate();
   const { username } = useParams();
-  const [animes, setAnimes] = useState([]);
-
-  useEffect(() => {
-    const searchAnime = async () => {
-      try {
-        const animeResponse = await fetch("https://api.jikan.moe/v4/top/anime");
-        const topAnime = await animeResponse.json();
-        setAnimes(topAnime.data || []);
-      } catch (error) {
-        setAnimes([]);
-      }
-    };
-
-    searchAnime();
-  }, []);
+  const { data: animeResponse } = useTopAnimeQuery();
+  const animes = animeResponse?.data || [];
 
   const rails = [
     {
