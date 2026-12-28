@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
-import { loginUser, registerUser } from "../redux/featureSlice";
+import { loginUser, registerUser } from "../../redux/featureSlice";
 
 const AuthPopup = ({
   isOpen,

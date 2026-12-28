@@ -50,33 +50,37 @@ button {
   scrollbar-width: none;
 }
 
-/* Hero motion */
-@keyframes scroll-animation {
-  0% {
-    transform: translateX(0%);
-  }
-  10% {
-    transform: translateX(0%);
-  }
-  25% {
-    transform: translateX(-100%);
-  }
-  50% {
-    transform: translateX(-200%);
-  }
-  75% {
-    transform: translateX(-300%);
-  }
-  90% {
-    transform: translateX(-400%);
-  }
-  100% {
-    transform: translateX(0);
-  }
+@keyframes hero-artwork-enter {
+  from { opacity: 0; }
+  to { opacity: 0.82; }
 }
 
-/* Hero track */
-.scroll-animation {
-  white-space: nowrap;
-  animation: scroll-animation 30s infinite;
+@keyframes hero-artwork-exit {
+  from { opacity: 0.82; }
+  to { opacity: 0; }
+}
+
+@keyframes hero-copy-enter {
+  from { opacity: 0; transform: translateY(0.75rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-slide-enter {
+  animation: hero-artwork-enter 1350ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hero-slide-exit {
+  animation: hero-artwork-exit 1350ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hero-copy-enter {
+  animation: hero-copy-enter 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide-enter,
+  .hero-slide-exit,
+  .hero-copy-enter {
+    animation: none;
+  }
 }
