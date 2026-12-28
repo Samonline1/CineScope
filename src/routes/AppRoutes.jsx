@@ -6,14 +6,15 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { useSelector } from "react-redux";
-import AppLayout from "../components/AppLayout";
-import AuthPopup from "../components/AuthPopup";
-import NotFound from "../components/NotFound";
-import Home from "../pages/Home";
-import Search from "../pages/Search";
-import Details from "../pages/Details";
-import Profile from "../components/Profile";
-import Favorite from "../components/Favorite";
+import AppLayout from "../components/layout/AppLayout";
+import AuthPopup from "../components/shared/AuthDialog";
+import NotFound from "../pages/NotFoundPage";
+import Home from "../pages/HomePage";
+import Search from "../pages/SearchPage";
+import Details from "../pages/DetailPage";
+import Profile from "../components/account/ProfilePage";
+import Favorite from "../components/account/FavoritesPage";
+import History from "../pages/HistoryPage";
 
 const ProtectedRoute = ({ children }) => {
   const currentUser = useSelector((state) => state.note.currentUser);
@@ -61,7 +62,11 @@ export const router = createBrowserRouter([
   {
     element: <AppLayout />,
     children: [
-      { path: "/", element: <Home /> },
+      { path: "/", element: <Search /> },
+      { path: "/home", element: <Home /> },
+      { path: "/history/:username", element: <History /> },
+      { path: "/history", element: <History /> },
+      { path: "/search", element: <Search /> },
       { path: "/search/:username", element: <Search /> },
       { path: "/search/:username/:keyword", element: <Search /> },
       {
@@ -85,14 +90,6 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <Details kind="actor" />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/anime/:username/:id",
-        element: (
-          <ProtectedRoute>
-            <Details kind="anime" />
           </ProtectedRoute>
         ),
       },

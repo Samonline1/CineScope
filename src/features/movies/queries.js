@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { movieApi } from "../../api/movieApi";
-import { animeApi } from "../../api/animeApi";
 
 export const movieQueryKeys = {
   show: (id) => ["movie", "show", id],
   cast: (id) => ["movie", "cast", id],
+  episodes: (id) => ["movie", "episodes", id],
   search: (query) => ["movie", "search", query],
   peopleSearch: (query) => ["movie", "people-search", query],
   person: (id) => ["movie", "person", id],
@@ -22,6 +22,13 @@ export const useShowCastQuery = (id) =>
   useQuery({
     queryKey: movieQueryKeys.cast(id),
     queryFn: () => movieApi.getShowCast(id),
+    enabled: !!id,
+  });
+
+export const useShowEpisodesQuery = (id) =>
+  useQuery({
+    queryKey: movieQueryKeys.episodes(id),
+    queryFn: () => movieApi.getShowEpisodes(id),
     enabled: !!id,
   });
 
@@ -43,28 +50,44 @@ export const usePersonCreditsQuery = (id) =>
 
 export const useCombinedSearchQuery = (query, type = "All") =>
   useQuery({
-    queryKey: movieQueryKeys.combinedSearch(query, type),
+    queryKey: movieQueryKeys.combinedSearch(query.trim().toLowerCase(), type),
     queryFn: async () => {
+      const safely = async (request, fallback, label) => {
+        try {
+          return { value: await request(), error: null };
+        } catch (error) {
+          console.warn(`${label} search failed`, error);
+          return { value: fallback, error };
+        }
+      };
+
       if (type === "Content") {
-        return { movies: await movieApi.searchShows(query), actors: [], animes: [] };
+        const result = await safely(() => movieApi.searchShows(query), [], "TVmaze shows");
+        return { movies: result.value, actors: [], errors: [result.error].filter(Boolean) };
       }
 
       if (type === "Actors") {
-        return { movies: [], actors: await movieApi.searchPeople(query), animes: [] };
+        const result = await safely(() => movieApi.searchPeople(query), [], "TVmaze people");
+        return { movies: [], actors: result.value, errors: [result.error].filter(Boolean) };
       }
 
-      if (type === "Anime") {
-        const anime = await animeApi.searchAnime(query);
-        return { movies: [], actors: [], animes: anime?.data || [] };
-      }
-
-      const [movies, actors, anime] = await Promise.all([
-        movieApi.searchShows(query),
-        movieApi.searchPeople(query),
-        animeApi.searchAnime(query),
+      const [movies, actors] = await Promise.all([
+        safely(() => movieApi.searchShows(query), [], "TVmaze shows"),
+        safely(() => movieApi.searchPeople(query), [], "TVmaze people"),
       ]);
 
-      return { movies, actors, animes: anime?.data || [] };
+      return {
+        movies: movies.value,
+        actors: actors.value,
+        errors: [movies.error, actors.error].filter(Boolean),
+      };
     },
-    enabled: !!query,
+    enabled: !!query.trim(),
+  });
+
+export const useCachedCombinedSearchQuery = (query) =>
+  useQuery({
+    queryKey: movieQueryKeys.combinedSearch(query.trim().toLowerCase(), "All"),
+    queryFn: async () => ({ movies: [], actors: [] }),
+    enabled: false,
   });
